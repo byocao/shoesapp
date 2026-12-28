@@ -1,56 +1,37 @@
 import 'package:shop_app/constants.dart';
+import 'package:shop_app/services/shop.dart';
 import 'package:shop_app/widgets/custom_btn.dart';
 import 'package:shop_app/widgets/custom_input.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class RegisterPage extends StatefulWidget {
+  const RegisterPage({super.key});
+
   @override
-  _RegisterPageState createState() => _RegisterPageState();
+  State<RegisterPage> createState() => _RegisterPageState();
 }
 
 class _RegisterPageState extends State<RegisterPage> {
-
   // Build an alert dialog to display some errors.
   Future<void> _alertDialogBuilder(String error) async {
     return showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) {
-          return AlertDialog(
-            title: Text("Error"),
-            content: Container(
-              child: Text(error),
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return AlertDialog(
+          title: Text("Có lỗi"),
+          content: Text(error),
+          actions: [
+            TextButton(
+              child: Text("Đóng"),
+              onPressed: () {
+                Navigator.pop(context);
+              },
             ),
-            actions: [
-              FlatButton(
-                child: Text("Đóng"),
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-              )
-            ],
-          );
-        }
+          ],
+        );
+      },
     );
-  }
-
-  // Create a new user account
-  Future<String> _createAccount() async {
-    try {
-      await FirebaseAuth.instance.createUserWithEmailAndPassword(
-          email: _registerEmail, password: _registerPassword);
-      return null;
-    } on FirebaseAuthException catch(e) {
-      if (e.code == 'weak-password') {
-        return 'Mật khẩu được cung cấp quá yếu.';
-      } else if (e.code == 'email-already-in-use') {
-        return 'Email đã tồn tại.';
-      }
-      return e.message;
-    } catch (e) {
-      return e.toString();
-    }
   }
 
   void _submitForm() async {
@@ -59,12 +40,11 @@ class _RegisterPageState extends State<RegisterPage> {
       _registerFormLoading = true;
     });
 
-    // Run the create account method
-    String _createAccountFeedback = await _createAccount();
+    final createAccountFeedback = await Shop.instance.register(_registerEmail, _registerPassword);
 
-    // If the string is not null, we got error while create account.
-    if(_createAccountFeedback != null) {
-      _alertDialogBuilder(_createAccountFeedback);
+    if (!mounted) return;
+    if (createAccountFeedback != null) {
+      _alertDialogBuilder(createAccountFeedback);
 
       // Set the form to regular state [not loading].
       setState(() {
@@ -84,7 +64,7 @@ class _RegisterPageState extends State<RegisterPage> {
   String _registerPassword = "";
 
   // Focus Node for input fields
-  FocusNode _passwordFocusNode;
+  late final FocusNode _passwordFocusNode;
 
   @override
   void initState() {
@@ -102,15 +82,13 @@ class _RegisterPageState extends State<RegisterPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: Container(
+        child: SizedBox(
           width: double.infinity,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: EdgeInsets.only(
-                  top: 24.0,
-                ),
+                padding: EdgeInsets.only(top: 24.0),
                 child: Text(
                   "Tạo tài khoản mới",
                   textAlign: TextAlign.center,
@@ -146,13 +124,11 @@ class _RegisterPageState extends State<RegisterPage> {
                       _submitForm();
                     },
                     isLoading: _registerFormLoading,
-                  )
+                  ),
                 ],
               ),
               Padding(
-                padding: const EdgeInsets.only(
-                  bottom: 16.0,
-                ),
+                padding: const EdgeInsets.only(bottom: 16.0),
                 child: CustomBtn(
                   text: "Trở về đăng nhập",
                   onPressed: () {

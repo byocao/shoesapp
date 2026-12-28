@@ -1,83 +1,65 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/material.dart';
 import 'package:shop_app/constants.dart';
 import 'package:shop_app/screens/home_page.dart';
 import 'package:shop_app/screens/login_page.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/material.dart';
+import 'package:shop_app/services/firebase_shop.dart';
+import 'package:shop_app/services/shop.dart';
 
+/// Starts Firebase, then hands over to [SignInGate].
 class LandingPage extends StatelessWidget {
-  final Future<FirebaseApp> _initialization = Firebase.initializeApp();
+  LandingPage({super.key});
+
+  final Future<void> _initialization = Firebase.initializeApp().then((_) {
+    Shop.instance = FirebaseShop();
+  });
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder(
+    return FutureBuilder<void>(
       future: _initialization,
       builder: (context, snapshot) {
-        // If Firebase App init, snapshot has error
-        if (snapshot.hasError) {
-          return Scaffold(
-            body: Center(
-              child: Text("Error: ${snapshot.error}"),
-            ),
-          );
-        }
-
-        // Connection Initialized - Firebase App is running
-        if (snapshot.connectionState == ConnectionState.done) {
-
-          // StreamBuilder can check the login state live
-          return StreamBuilder(
-            stream: FirebaseAuth.instance.authStateChanges(),
-            builder: (context, streamSnapshot) {
-              // If Stream Snapshot has error
-              if (streamSnapshot.hasError) {
-                return Scaffold(
-                  body: Center(
-                    child: Text("Error: ${streamSnapshot.error}"),
-                  ),
-                );
-              }
-
-              // Connection state active - Do the user login check inside the
-              // if statement
-              if(streamSnapshot.connectionState == ConnectionState.active) {
-
-                // Get the user
-                User _user = streamSnapshot.data;
-
-                // If the user is null, we're not logged in
-                if(_user == null) {
-                  // user not logged in, head to login
-                  return LoginPage();
-                } else {
-                  // The user is logged in, head to homepage
-                  return HomePage();
-                }
-              }
-
-              // Checking the auth state - Loading
-              return Scaffold(
-                body: Center(
-                  child: Text(
-                    "Kiểm tra xác thực...",
-                    style: Constants.regularHeading,
-                  ),
-                ),
-              );
-            },
-          );
-        }
-
-        // Connecting to Firebase - Loading
-        return Scaffold(
-          body: Center(
-            child: Text(
-              "Khởi tạo ứng dụng...",
-              style: Constants.regularHeading,
-            ),
-          ),
-        );
+        if (snapshot.hasError) return _Message('Lỗi: ${snapshot.error}');
+        if (snapshot.connectionState == ConnectionState.done) return const SignInGate();
+        return const _Message('Khởi tạo ứng dụng...');
       },
+    );
+  }
+}
+
+/// The shop for someone signed in, the sign-in page for everyone else. Follows sign-ins and sign-outs live.
+class SignInGate extends StatelessWidget {
+  const SignInGate({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<bool>(
+      stream: Shop.instance.signedIn,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) return _Message('Lỗi: ${snapshot.error}');
+        if (snapshot.connectionState != ConnectionState.active) {
+          return const _Message('Kiểm tra xác thực...');
+        }
+        return snapshot.data! ? HomePage() : LoginPage();
+      },
+    );
+  }
+}
+
+class _Message extends StatelessWidget {
+  const _Message(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(text, style: Constants.regularHeading, textAlign: TextAlign.center),
+        ),
+      ),
     );
   }
 }

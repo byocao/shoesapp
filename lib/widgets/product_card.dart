@@ -1,42 +1,34 @@
 import 'package:shop_app/constants.dart';
 import 'package:shop_app/screens/product_page.dart';
+import 'package:shop_app/services/shop.dart';
 import 'package:flutter/material.dart';
+import 'package:shop_app/widgets/product_image.dart';
 
 class ProductCard extends StatelessWidget {
-  final String productId;
-  final Function onPressed;
-  final String imageUrl;
-  final String title;
-  final String price;
-  ProductCard({this.onPressed, this.imageUrl, this.title, this.price, this.productId});
+  const ProductCard(this.product, {super.key});
+
+  final Product product;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        Navigator.push(context, MaterialPageRoute(
-          builder: (context) => ProductPage(productId: productId,),
-        ));
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => ProductPage(productId: product.id)),
+        );
       },
       child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12.0),
-        ),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(12.0)),
         height: 350.0,
-        margin: EdgeInsets.symmetric(
-          vertical: 12.0,
-          horizontal: 24.0,
-        ),
+        margin: EdgeInsets.symmetric(vertical: 12.0, horizontal: 24.0),
         child: Stack(
           children: [
-            Container(
+            SizedBox(
               height: 350.0,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12.0),
-                child: Image.network(
-                  "$imageUrl",
-                  fit: BoxFit.cover,
-                ),
+                child: ProductImage(product.image),
               ),
             ),
             Positioned(
@@ -46,25 +38,28 @@ class ProductCard extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(24.0),
                 child: Row(
-                  mainAxisAlignment:
-                  MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      title,
-                      style: Constants.regularHeading,
+                    Expanded(
+                      child: Text(
+                        product.name,
+                        style: Constants.regularHeading,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
+                    const SizedBox(width: 12),
                     Text(
-                      price,
+                      vnd(product.price),
                       style: TextStyle(
-                          fontSize: 18.0,
-                          color: Theme.of(context).accentColor,
-                          fontWeight: FontWeight.w600
+                        fontSize: 18.0,
+                        color: Theme.of(context).colorScheme.secondary,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
                 ),
               ),
-            )
+            ),
           ],
         ),
       ),

@@ -1,4 +1,3 @@
-import 'package:shop_app/services/firebase_services.dart';
 import 'package:shop_app/tabs/home_tab.dart';
 import 'package:shop_app/tabs/saved_tab.dart';
 import 'package:shop_app/tabs/search_tab.dart';
@@ -6,14 +5,14 @@ import 'package:shop_app/widgets/bottom_tabs.dart';
 import 'package:flutter/material.dart';
 
 class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
   @override
-  _HomePageState createState() => _HomePageState();
+  State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
-  FirebaseServices _firebaseServices = FirebaseServices();
-
-  PageController _tabsPageController;
+  late final PageController _tabsPageController;
   int _selectedTab = 0;
 
   @override
@@ -30,7 +29,6 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       body: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -38,25 +36,22 @@ class _HomePageState extends State<HomePage> {
           Expanded(
             child: PageView(
               controller: _tabsPageController,
-              onPageChanged: (num) {
+              onPageChanged: (index) {
                 setState(() {
-                  _selectedTab = num;
+                  _selectedTab = index;
                 });
               },
-              children: [
-                HomeTab(),
-                SearchTab(),
-                SavedTab(),
-              ],
+              children: [HomeTab(), SearchTab(), SavedTab()],
             ),
           ),
           BottomTabs(
             selectedTab: _selectedTab,
-            tabPressed: (num) {
+            tabPressed: (index) {
               _tabsPageController.animateToPage(
-                  num,
-                  duration: Duration(milliseconds: 300),
-                  curve: Curves.easeOutCubic);
+                index,
+                duration: Duration(milliseconds: 300),
+                curve: Curves.easeOutCubic,
+              );
             },
           ),
         ],

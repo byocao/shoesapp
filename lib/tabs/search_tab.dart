@@ -1,90 +1,48 @@
-import 'package:shop_app/constants.dart';
-import 'package:shop_app/services/firebase_services.dart';
-import 'package:shop_app/widgets/custom_input.dart';
-import 'package:shop_app/widgets/product_card.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:shop_app/constants.dart';
+import 'package:shop_app/services/shop.dart';
+import 'package:shop_app/widgets/custom_input.dart';
+import 'package:shop_app/widgets/loaded.dart';
+import 'package:shop_app/widgets/product_card.dart';
 
 class SearchTab extends StatefulWidget {
+  const SearchTab({super.key});
+
   @override
-  _SearchTabState createState() => _SearchTabState();
+  State<SearchTab> createState() => _SearchTabState();
 }
 
 class _SearchTabState extends State<SearchTab> {
-  FirebaseServices _firebaseServices = FirebaseServices();
-  String _searchString = "";
+  String _text = '';
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      child: Stack(
-        children: [
-          if (_searchString.isEmpty)
-            Center(
-              child: Container(
-                child: Text(
-                  "Kết quả tìm kiếm",
-                  style: Constants.regularDarkText,
-                ),
-              ),
-            )
-          else
-            FutureBuilder<QuerySnapshot>(
-              future: _firebaseServices.productsRef
-                  .orderBy("search_string")
-                  .startAt([_searchString]).endAt(
-                      ["$_searchString\uf8ff"]).get(),
-              builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                  return Scaffold(
-                    body: Center(
-                      child: Text("Error: ${snapshot.error}"),
-                    ),
-                  );
-                }
-
-                // Collection Data ready to display
-                if (snapshot.connectionState == ConnectionState.done) {
-                  // Display the data inside a list view
-                  return ListView(
-                    padding: EdgeInsets.only(
-                      top: 128.0,
-                      bottom: 12.0,
-                    ),
-                    children: snapshot.data.docs.map((document) {
-                      return ProductCard(
-                        title: document.data()['name'],
-                        imageUrl: document.data()['images'][0],
-                        price: "${document.data()['price']} VND",
-                        productId: document.id,
-                      );
-                    }).toList(),
-                  );
-                }
-
-                // Loading State
-                return Scaffold(
-                  body: Center(
-                    child: CircularProgressIndicator(),
+    return Stack(
+      children: [
+        if (_text.isEmpty)
+          const Center(child: Text('Kết quả tìm kiếm', style: Constants.regularDarkText))
+        else
+          Loaded(
+            key: ValueKey(_text), // another search starts over
+            load: () => Shop.instance.search(_text),
+            builder: (context, products) => products.isEmpty
+                ? const Center(
+                    child: Text('Không tìm thấy sản phẩm nào', style: Constants.regularDarkText),
+                  )
+                : ListView(
+                    padding: const EdgeInsets.only(top: 128, bottom: 12),
+                    children: [for (final product in products) ProductCard(product)],
                   ),
-                );
-              },
-            ),
-          Padding(
-            padding: const EdgeInsets.only(
-              top: 45.0,
-            ),
-            child: CustomInput(
-              hintText: "Tìm kiếm ở đây...",
-              onSubmitted: (value) {
-                setState(() {
-                  _searchString = value.toLowerCase();
-                });
-              },
-            ),
           ),
-        ],
-      ),
+        Padding(
+          padding: const EdgeInsets.only(top: 45),
+          child: CustomInput(
+            hintText: 'Tìm kiếm ở đây...',
+            textInputAction: TextInputAction.search,
+            onSubmitted: (value) => setState(() => _text = value.trim()),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -1,37 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:shop_app/widgets/product_image.dart';
 
 class ImageSwipe extends StatefulWidget {
   final List imageList;
-  ImageSwipe({this.imageList});
+  const ImageSwipe({super.key, required this.imageList});
 
   @override
-  _ImageSwipeState createState() => _ImageSwipeState();
+  State<ImageSwipe> createState() => _ImageSwipeState();
 }
 
 class _ImageSwipeState extends State<ImageSwipe> {
-
   int _selectedPage = 0;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       height: 400.0,
       child: Stack(
         children: [
           PageView(
-            onPageChanged: (num) {
+            onPageChanged: (index) {
               setState(() {
-                _selectedPage = num;
+                _selectedPage = index;
               });
             },
             children: [
-              for(var i=0; i < widget.imageList.length; i++)
-                Container(
-                  child: Image.network(
-                    "${widget.imageList[i]}",
-                    fit: BoxFit.cover,
-                  ),
-                )
+              for (var i = 0; i < widget.imageList.length; i++)
+                ProductImage("${widget.imageList[i]}"),
             ],
           ),
           Positioned(
@@ -41,25 +36,21 @@ class _ImageSwipeState extends State<ImageSwipe> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                for(var i=0; i < widget.imageList.length; i++)
+                for (var i = 0; i < widget.imageList.length; i++)
                   AnimatedContainer(
-                    duration: Duration(
-                      milliseconds: 300
-                    ),
+                    duration: Duration(milliseconds: 300),
                     curve: Curves.easeOutCubic,
-                    margin: EdgeInsets.symmetric(
-                      horizontal: 5.0,
-                    ),
+                    margin: EdgeInsets.symmetric(horizontal: 5.0),
                     width: _selectedPage == i ? 35.0 : 10.0,
                     height: 10.0,
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(12.0)
+                      color: Colors.black.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(12.0),
                     ),
-                  )
+                  ),
               ],
             ),
-          )
+          ),
         ],
       ),
     );

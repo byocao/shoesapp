@@ -1,25 +1,31 @@
-import 'package:shop_app/screens/landing_page.dart';
 import 'package:flutter/material.dart';
+import 'package:shop_app/screens/landing_page.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 void main() {
-  runApp(MyApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
-  // This widget is the root of your application.
+  const MyApp({super.key, this.home});
+
+  /// Where the app starts; the Firebase landing page unless told otherwise.
+  final Widget? home;
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        textTheme: GoogleFonts.poppinsTextTheme(
-          Theme.of(context).textTheme,
+        textTheme: GoogleFonts.poppinsTextTheme(Theme.of(context).textTheme),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Color(0xFFFF1E00),
+          secondary: Color(0xFFFF1E00),
         ),
-        accentColor: Color(0xFFFF1E00)
+        scaffoldBackgroundColor: Colors.white,
       ),
-      home: LandingPage(),
+      home: home ?? LandingPage(),
     );
   }
 }
-

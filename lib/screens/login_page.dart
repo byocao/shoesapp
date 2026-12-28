@@ -1,56 +1,37 @@
 import 'package:shop_app/constants.dart';
+import 'package:shop_app/services/shop.dart';
 import 'package:shop_app/screens/register_page.dart';
 import 'package:shop_app/widgets/custom_btn.dart';
 import 'package:shop_app/widgets/custom_input.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class LoginPage extends StatefulWidget {
+  const LoginPage({super.key});
+
   @override
-  _LoginPageState createState() => _LoginPageState();
+  State<LoginPage> createState() => _LoginPageState();
 }
 
 class _LoginPageState extends State<LoginPage> {
-
   Future<void> _alertDialogBuilder(String error) async {
     return showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) {
-          return AlertDialog(
-            title: Text("Error"),
-            content: Container(
-              child: Text(error),
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return AlertDialog(
+          title: Text("Có lỗi"),
+          content: Text(error),
+          actions: [
+            TextButton(
+              child: Text("Đóng"),
+              onPressed: () {
+                Navigator.pop(context);
+              },
             ),
-            actions: [
-              FlatButton(
-                child: Text("Đóng"),
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-              )
-            ],
-          );
-        }
+          ],
+        );
+      },
     );
-  }
-
-  // Create a new user account
-  Future<String> _loginAccount() async {
-    try {
-      await FirebaseAuth.instance.signInWithEmailAndPassword(
-          email: _loginEmail, password: _loginPassword);
-      return null;
-    } on FirebaseAuthException catch(e) {
-      if (e.code == 'weak-password') {
-        return 'Mật khẩu được cung cấp quá yếu.';
-      } else if (e.code == 'email-already-in-use') {
-        return 'Email đã tồn tại.';
-      }
-      return e.message;
-    } catch (e) {
-      return e.toString();
-    }
   }
 
   void _submitForm() async {
@@ -59,12 +40,11 @@ class _LoginPageState extends State<LoginPage> {
       _loginFormLoading = true;
     });
 
-    // Run the create account method
-    String _loginFeedback = await _loginAccount();
+    final loginFeedback = await Shop.instance.signIn(_loginEmail, _loginPassword);
 
-    // If the string is not null, we got error while create account.
-    if(_loginFeedback != null) {
-      _alertDialogBuilder(_loginFeedback);
+    if (!mounted) return;
+    if (loginFeedback != null) {
+      _alertDialogBuilder(loginFeedback);
 
       // Set the form to regular state [not loading].
       setState(() {
@@ -81,7 +61,7 @@ class _LoginPageState extends State<LoginPage> {
   String _loginPassword = "";
 
   // Focus Node for input fields
-  FocusNode _passwordFocusNode;
+  late final FocusNode _passwordFocusNode;
 
   @override
   void initState() {
@@ -99,15 +79,13 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: Container(
+        child: SizedBox(
           width: double.infinity,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: EdgeInsets.only(
-                  top: 24.0,
-                ),
+                padding: EdgeInsets.only(top: 24.0),
                 child: Text(
                   "Chào mừng quay trở lại,\nĐăng nhập tài khoản của bạn",
                   textAlign: TextAlign.center,
@@ -143,21 +121,17 @@ class _LoginPageState extends State<LoginPage> {
                       _submitForm();
                     },
                     isLoading: _loginFormLoading,
-                  )
+                  ),
                 ],
               ),
               Padding(
-                padding: const EdgeInsets.only(
-                  bottom: 16.0,
-                ),
+                padding: const EdgeInsets.only(bottom: 16.0),
                 child: CustomBtn(
                   text: "Tạo tài khoản mới",
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => RegisterPage()
-                      ),
+                      MaterialPageRoute(builder: (context) => RegisterPage()),
                     );
                   },
                   outlineBtn: true,
