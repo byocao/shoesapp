@@ -7,6 +7,10 @@ updates:
     groups:
       dependencies:
         patterns: ['*']
+    ignore:
+      # needs Flutter 3.50; drop this once FLUTTER_VERSION in ci.yml is there
+      - dependency-name: google_fonts
+        versions: ['>=9']
   - package-ecosystem: github-actions
     directory: /
     schedule:
