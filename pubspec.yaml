@@ -4,7 +4,9 @@ publish_to: 'none'
 version: 2.0.0+2
 
 environment:
-  sdk: ^3.11.5
+  # Flutter 3.41, the version ci.yml uses: Dependabot then offers only packages that run on it.
+  # Moving to a newer Flutter: change this line and FLUTTER_VERSION in ci.yml together.
+  sdk: '>=3.11.0 <3.12.0'
 
 dependencies:
   cloud_firestore: ^7.1.0
